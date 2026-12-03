@@ -1,0 +1,141 @@
+{
+  "cf_scale": {
+    "Tidak Yakin (0.2)": 0.2,
+    "Kurang Yakin (0.4)": 0.4,
+    "Cukup Yakin (0.6)": 0.6,
+    "Yakin (0.8)": 0.8,
+    "Sangat Yakin (1.0)": 1.0
+  },
+  "facts": {
+    "G01": "Laptop menyala tetapi layar tetap hitam (tidak tampil gambar)",
+    "G02": "Terdengar bunyi beep berulang saat laptop dinyalakan",
+    "G03": "Laptop sering mati mendadak saat menjalankan aplikasi berat atau game",
+    "G04": "Kipas pendingin berputar sangat kencang dan bodi terasa sangat panas",
+    "G05": "Baterai sangat cepat habis atau persentase baterai meloncat drastis",
+    "G06": "Laptop hanya menyala saat colokan charger terpasang",
+    "G07": "Terhubung ke Wi-Fi tetapi muncul notifikasi 'No internet, secured'",
+    "G08": "Perintah ping ke alamat IP berhasil, tetapi ping ke domain (misal google.com) gagal",
+    "G09": "Ikon Wi-Fi tidak muncul atau adapter jaringan tidak terdeteksi di sistem",
+    "G10": "Sistem operasi sering mengalami Blue Screen (BSOD) atau hang mendadak",
+    "G11": "Booting terasa sangat lambat dan aplikasi sering 'Not Responding'",
+    "G12": "Muncul suara klik berulang atau notifikasi error drive/penyimpanan"
+  },
+  "conclusions": {
+    "K01": {
+      "name": "Gangguan Modul RAM",
+      "description": "Kontak pin RAM kotor/longgar atau modul RAM bermasalah sehingga gagal proses POST/stabilitas memori.",
+      "solution": "Matikan laptop, lepas kabel daya, bersihkan pin RAM dengan penghapus karet bersih, lalu pasang kembali atau coba satu slot bergantian."
+    },
+    "K02": {
+      "name": "Overheating & Penumpukan Debu Sistem Pendingin",
+      "description": "Suhu prosesor/GPU melonjak akibat aliran udara terhambat debu atau pasta termal mengering.",
+      "solution": "Bersihkan kipas dan heat sink dari debu, ganti thermal paste bila perlu, dan gunakan permukaan keras/cooling pad dengan sirkulasi baik."
+    },
+    "K03": {
+      "name": "Kerusakan / Penurunan Kualitas Baterai",
+      "description": "Sel baterai sudah aus (wear level tinggi) sehingga tidak mampu menyimpan daya dengan stabil.",
+      "solution": "Periksa kesehatan baterai lewat laporan sistem/baterai, hindari penggunaan beban puncak tanpa charger, dan ganti baterai jika sudah drop."
+    },
+    "K04": {
+      "name": "Masalah Resolusi DNS / Konfigurasi Jaringan",
+      "description": "Koneksi fisik ke jaringan/gateway aktif, tetapi penerjemahan nama domain ke alamat IP oleh DNS gagal.",
+      "solution": "Uji flush DNS (ipconfig /flushdns), coba gunakan DNS publik (seperti 8.8.8.8 atau 1.1.1.1), dan periksa pengaturan proxy/VPN."
+    },
+    "K05": {
+      "name": "Gangguan Driver atau Layanan Adapter Wi-Fi",
+      "description": "Layanan jaringan atau driver kartu Wi-Fi mengalami error, nonaktif, atau konflik pembaruan.",
+      "solution": "Periksa layanan jaringan/adapter, lakukan restart/enable ulang adapter, atau instal ulang driver Wi-Fi resmi sesuai tipe laptop."
+    },
+    "K06": {
+      "name": "Indikasi Masalah Penyimpanan (SSD/HDD) & Berkas Sistem",
+      "description": "Kinerja baca-tulis penyimpanan terganggu atau terdapat bad sector / korupsi berkas sistem.",
+      "solution": "Segera cadangkan data penting, cek kesehatan drive (SMART/chkdsk), dan periksa integritas berkas sistem operasi."
+    }
+  },
+  "rules": [
+    {
+      "id": "R01",
+      "if": ["G01", "G02"],
+      "then": "K01",
+      "cf_expert": 0.90,
+      "explanation": "Layar hitam disertai bunyi beep berulang saat startup merupakan ciri khas kegagalan POST terkait RAM."
+    },
+    {
+      "id": "R02",
+      "if": ["G01", "G10"],
+      "then": "K01",
+      "cf_expert": 0.70,
+      "explanation": "Kombinasi layar blank dan BSOD/hang dapat dipicu oleh ketidakstabilan alokasi memori RAM."
+    },
+    {
+      "id": "R03",
+      "if": ["G03", "G04"],
+      "then": "K02",
+      "cf_expert": 0.90,
+      "explanation": "Suhu tinggi dengan kipas kencang dan mati mendadak saat beban berat mengarah kuat pada thermal shutdown (overheating)."
+    },
+    {
+      "id": "R04",
+      "if": ["G04", "G11"],
+      "then": "K02",
+      "cf_expert": 0.65,
+      "explanation": "Panas berlebih sering memicu thermal throttling yang menurunkan kecepatan prosesor sehingga terasa lambat."
+    },
+    {
+      "id": "R05",
+      "if": ["G05", "G06"],
+      "then": "K03",
+      "cf_expert": 0.90,
+      "explanation": "Baterai cepat drop dan laptop hanya hidup saat terhubung charger menunjukkan kapasitas baterai melemah signifikan."
+    },
+    {
+      "id": "R06",
+      "if": ["G05"],
+      "then": "K03",
+      "cf_expert": 0.55,
+      "explanation": "Baterai cepat habis atau meloncat bisa menjadi tanda awal penurunan kesehatan sel baterai."
+    },
+    {
+      "id": "R07",
+      "if": ["G07", "G08"],
+      "then": "K04",
+      "cf_expert": 0.92,
+      "explanation": "Ping ke IP berhasil tetapi ping ke domain gagal menandakan koneksi jaringan dasar jalan, namun resolusi DNS bermasalah."
+    },
+    {
+      "id": "R08",
+      "if": ["G07"],
+      "then": "K04",
+      "cf_expert": 0.50,
+      "explanation": "Status terhubung ke Wi-Fi tanpa akses internet terkadang terkait konfigurasi DNS/gateway."
+    },
+    {
+      "id": "R09",
+      "if": ["G09"],
+      "then": "K05",
+      "cf_expert": 0.85,
+      "explanation": "Hilangnya ikon Wi-Fi atau tidak terdeteksinya adapter umumnya berkaitan dengan status layanan atau driver jaringan."
+    },
+    {
+      "id": "R10",
+      "if": ["G09", "G10"],
+      "then": "K05",
+      "cf_expert": 0.70,
+      "explanation": "Adapter Wi-Fi hilang disertai crash/BSOD dapat terjadi akibat konflik driver jaringan."
+    },
+    {
+      "id": "R11",
+      "if": ["G11", "G12"],
+      "then": "K06",
+      "cf_expert": 0.90,
+      "explanation": "Performa lambat parah disertai suara klik atau error drive mengarah kuat pada gangguan media penyimpanan."
+    },
+    {
+      "id": "R12",
+      "if": ["G10", "G11"],
+      "then": "K06",
+      "cf_expert": 0.72,
+      "explanation": "BSOD berulang dan aplikasi sering hang dapat berkaitan dengan gangguan sektor penyimpanan atau berkas sistem."
+    }
+  ]
+}
